@@ -96,6 +96,16 @@ model Reservation {
   @@map("reservations")
 }
 
+// Photo téléversée par un gestionnaire, désignée par `resources.photo_url` (ADR 008).
+model Photo {
+  id        String   @id @default(uuid()) @db.Uuid
+  mimeType  String   @map("mime_type")
+  content   Bytes
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("photos")
+}
+
 model MaintenancePeriod {
   id          String   @id @default(uuid()) @db.Uuid
   resourceId  String   @map("resource_id") @db.Uuid

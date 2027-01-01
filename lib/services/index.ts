@@ -1,10 +1,9 @@
-import path from 'node:path';
-import { FilePhotoStorage } from '@/lib/repositories/files/file-photo-storage';
 import { getMongoDb } from '@/lib/repositories/mongo/client';
 import { MongoActivityLogRepository } from '@/lib/repositories/mongo/mongo-activity-log-repository';
 import { MongoNotificationRepository } from '@/lib/repositories/mongo/mongo-notification-repository';
 import { getPrisma } from '@/lib/repositories/postgres/client';
 import { PostgresMaintenanceRepository } from '@/lib/repositories/postgres/postgres-maintenance-repository';
+import { PostgresPhotoStorage } from '@/lib/repositories/postgres/postgres-photo-storage';
 import { PostgresReservationRepository } from '@/lib/repositories/postgres/postgres-reservation-repository';
 import { PostgresResourceRepository } from '@/lib/repositories/postgres/postgres-resource-repository';
 import { PostgresUserRepository } from '@/lib/repositories/postgres/postgres-user-repository';
@@ -39,9 +38,7 @@ function buildServices() {
   const maintenances = new PostgresMaintenanceRepository(prisma);
   const notificationRepository = new MongoNotificationRepository(getMongoDb);
   const activityRepository = new MongoActivityLogRepository(getMongoDb);
-  const photoDirectory =
-    process.env.UPLOAD_DIR ?? path.join(/* turbopackIgnore: true */ process.cwd(), '.uploads');
-  const photos = new FilePhotoStorage(photoDirectory);
+  const photos = new PostgresPhotoStorage(prisma);
   const hasher = new BcryptPasswordHasher(12);
 
   const activity = new ActivityService(activityRepository, users);

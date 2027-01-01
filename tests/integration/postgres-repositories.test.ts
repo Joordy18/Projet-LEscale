@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { DomainError } from '@/lib/domain/errors';
 import { PostgresMaintenanceRepository } from '@/lib/repositories/postgres/postgres-maintenance-repository';
+import { PostgresPhotoStorage } from '@/lib/repositories/postgres/postgres-photo-storage';
 import { PostgresReservationRepository } from '@/lib/repositories/postgres/postgres-reservation-repository';
 import { PostgresResourceRepository } from '@/lib/repositories/postgres/postgres-resource-repository';
 import { PostgresUserRepository } from '@/lib/repositories/postgres/postgres-user-repository';
@@ -350,5 +351,39 @@ describe('PostgresMaintenanceRepository (R5)', () => {
         createdById: data.manager.id,
       }),
     ).rejects.toThrow();
+  });
+});
+
+describe('PostgresPhotoStorage (ADR 008)', () => {
+  const content = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x00, 0xff]);
+
+  it('restitue la photo à l’identique, puis la supprime', async () => {
+    const photos = new PostgresPhotoStorage(prisma);
+    const url = await photos.save(content, 'image/png');
+    const fileName = url.replace('/media/', '');
+
+    expect(url).toMatch(/^\/media\/[0-9a-f-]{36}\.png$/);
+
+    const stored = await photos.read(fileName);
+
+    expect(stored?.mimeType).toBe('image/png');
+    expect([...stored!.content]).toEqual([...content]);
+
+    await photos.remove(url);
+    await expect(photos.read(fileName)).resolves.toBeNull();
+  });
+
+  it('ignore les noms invalides et les photos du jeu d’essai', async () => {
+    const photos = new PostgresPhotoStorage(prisma);
+
+    await expect(photos.read('../package.json')).resolves.toBeNull();
+    await expect(photos.read(`${'-'.repeat(36)}.png`)).resolves.toBeNull();
+    await expect(photos.remove('/resources/studio.jpeg')).resolves.toBeUndefined();
+  });
+
+  it('refuse plus de 2 Mo, même si l’application ne contrôle rien', async () => {
+    const photos = new PostgresPhotoStorage(prisma);
+
+    await expect(photos.save(new Uint8Array(2 * 1024 * 1024 + 1), 'image/png')).rejects.toThrow();
   });
 });

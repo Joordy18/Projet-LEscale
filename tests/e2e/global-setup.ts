@@ -17,7 +17,7 @@ export default async function globalSetup() {
   await postgres.connect();
   // Repart d'une base vide pour que les réservations de démonstration soient recréées.
   await postgres.query(
-    'TRUNCATE reservations, maintenance_periods, resources, users RESTART IDENTITY CASCADE',
+    'TRUNCATE photos, reservations, maintenance_periods, resources, users RESTART IDENTITY CASCADE',
   );
   await postgres.end();
 
