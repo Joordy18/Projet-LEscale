@@ -12,13 +12,13 @@ function initials(firstName: string, lastName: string): string {
 /** Marque de L'Escale, lien vers le catalogue. */
 function Brand() {
   return (
-    <Link className="brand" href="/" aria-label="L’Escale, accueil">
+    <Link className="brand" href="/">
       <span className="brand-mark" aria-hidden="true">
         ▤
       </span>
       <span>
-        <strong>L’Escale</strong>
-        <small>RESSOURCES PARTAGÉES</small>
+        <strong>L’Escale</strong> <small>RESSOURCES PARTAGÉES</small>
+        <span className="sr-only">, accueil</span>
       </span>
     </Link>
   );
