@@ -132,9 +132,19 @@ test.describe('API et en-têtes', () => {
 
     expect(ok.status()).toBe(200);
     expect(await ok.json()).toHaveProperty('expired');
+
+    // Les tâches planifiées de Vercel appellent en GET.
+    expect((await request.get('/api/jobs/expire-requests')).status()).toBe(401);
+    expect(
+      (
+        await request.get('/api/jobs/expire-requests', {
+          headers: { Authorization: 'Bearer cron-secret-de-test' },
+        })
+      ).status(),
+    ).toBe(200);
   });
 
-  test('le service de photos refuse de sortir de son dossier', async ({ request }) => {
+  test('le service de photos refuse un nom invalide ou inconnu', async ({ request }) => {
     for (const file of ['..%2F..%2Fpackage.json', '..%5C..%5Cpackage.json', 'inconnu.png']) {
       expect((await request.get(`/media/${file}`)).status()).toBe(404);
     }

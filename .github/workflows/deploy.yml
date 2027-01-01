@@ -1,8 +1,8 @@
 name: Deploy (recette)
 
 # Déploiement continu : quand la CI réussit sur master, une image est publiée puis la recette est mise à jour.
-# Le serveur de recette (plateforme à faire valider par le formateur) est décrit dans docs/deploiement/deploiement.md.
-# Tant que les secrets RECETTE_* ne sont pas définis dans GitHub, seule l'image est publiée.
+# La recette est sur Vercel (plateforme à faire valider par le formateur) : voir docs/deploiement/deploiement.md.
+# Tant que le secret VERCEL_TOKEN n'est pas défini dans GitHub, seules les images Docker sont publiées.
 
 on:
   workflow_run:
@@ -12,9 +12,10 @@ on:
       - master
   workflow_dispatch:
     inputs:
-      tag:
-        description: "Étiquette d'image à déployer (retour arrière : un ancien sha-xxxxxxx)"
+      ref:
+        description: 'Commit à déployer (retour arrière : un ancien commit de master)'
         required: false
+        default: master
 
 permissions:
   contents: read
@@ -30,8 +31,6 @@ jobs:
     runs-on: ubuntu-latest
     # « push » écarte les pull requests d'un fork dont la branche s'appellerait aussi master.
     if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
-    outputs:
-      tag: sha-${{ steps.meta.outputs.short }}
 
     steps:
       - name: Checkout
@@ -81,39 +80,66 @@ jobs:
   deploy:
     name: Déployer en recette
     runs-on: ubuntu-latest
-    needs: [publish]
-    if: ${{ always() && (needs.publish.result == 'success' || github.event_name == 'workflow_dispatch') }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push') }}
     environment: recette
+    # Jamais deux déploiements (donc deux migrations) en même temps.
+    concurrency: deploy-recette
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
 
     steps:
       - name: Check deployment secrets
         id: secrets
-        env:
-          HOST: ${{ secrets.RECETTE_HOST }}
         run: |
-          if [ -z "$HOST" ]; then
+          if [ -z "$VERCEL_TOKEN" ]; then
             echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "Secrets RECETTE_* absents : déploiement ignoré (image publiée seulement)."
+            echo "::notice::Secret VERCEL_TOKEN absent : déploiement ignoré."
           else
             echo "configured=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Deploy over SSH
+      - name: Checkout
         if: steps.secrets.outputs.configured == 'true'
-        uses: appleboy/ssh-action@v1.2.0
-        env:
-          TAG: ${{ github.event.inputs.tag || needs.publish.outputs.tag || 'master' }}
+        uses: actions/checkout@v4
         with:
-          host: ${{ secrets.RECETTE_HOST }}
-          username: ${{ secrets.RECETTE_USER }}
-          key: ${{ secrets.RECETTE_SSH_KEY }}
-          envs: TAG
-          script: |
-            set -e
-            cd ~/lescale
-            # Applique les migrations avec l'image du même commit, puis redémarre l'application.
-            export APP_IMAGE=ghcr.io/joordy18/projet-lescale:$TAG
-            export MIGRATE_IMAGE=ghcr.io/joordy18/projet-lescale-migrate:$TAG
-            docker compose -f docker-compose.recette.yml --env-file .env.recette pull app migrate
-            docker compose -f docker-compose.recette.yml --env-file .env.recette up -d --no-build
-            docker compose -f docker-compose.recette.yml --env-file .env.recette ps
+          ref: ${{ github.event.inputs.ref || github.event.workflow_run.head_sha }}
+
+      - name: Setup Node.js
+        if: steps.secrets.outputs.configured == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.secrets.outputs.configured == 'true'
+        run: npm ci
+
+      # Construit avant de migrer : un échec de construction ne touche pas à la base.
+      - name: Build
+        if: steps.secrets.outputs.configured == 'true'
+        env:
+          # Valeur de forme : le client Prisma se génère sans connexion à la base.
+          DATABASE_URL: postgresql://build:build@localhost:5432/build
+        run: |
+          npx --yes vercel@69.12.0 pull --yes --environment=production
+          npx --yes vercel@69.12.0 build --prod
+
+      - name: Apply migrations
+        if: steps.secrets.outputs.configured == 'true'
+        env:
+          DATABASE_URL: ${{ secrets.RECETTE_DATABASE_URL }}
+        run: npx prisma migrate deploy
+
+      - name: Deploy
+        if: steps.secrets.outputs.configured == 'true'
+        run: npx --yes vercel@69.12.0 deploy --prebuilt --prod
+
+      # Le catalogue lit PostgreSQL : une réponse 200 prouve que le site et sa base fonctionnent.
+      - name: Smoke test
+        if: steps.secrets.outputs.configured == 'true'
+        env:
+          RECETTE_URL: ${{ vars.RECETTE_URL }}
+        run: curl --fail --silent --show-error --retry 5 --retry-all-errors --output /dev/null "$RECETTE_URL/api/resources"

@@ -112,7 +112,7 @@ la soutenance. Les étapes sont celles du cahier des charges (section 9).
 | Étape 2 : socle applicatif (J3-J5)      | Authentification, rôles, catalogue, couches                                       | Socle prêt le 12 octobre                                                                                   | La démonstration du J5 n'a pas été faite                                                      |
 | Étape 3 : réservations (mi-décembre)    | Réservations, règles R1 à R8, validation, tests unitaires, diagrammes, sauvegarde | Développé le 12 octobre, intégré le 9 novembre (PR #12)                                                    | En avance d'un mois sur le jalon. Concurrence résolue par une contrainte de la base (ADR 004) |
 | Étape 4 : suivi de l'activité (J6-J7)   | Journal, notifications, tests de sécurité et de bout en bout                      | Réalisé avec l'étape 3, tableau de bord compris                                                            | En avance. CSP à nonce incompatible avec les Cache Components (ADR 007)                       |
-| Étape 5 : déploiement (J7-J8)           | Recette en ligne, documentation, dossier sécurité                                 | Images publiées automatiquement depuis `master` (PR #29), documentation et dossier sécurité rédigés        | Recette non déployée : plateforme à faire valider par le formateur                            |
+| Étape 5 : déploiement (J7-J8)           | Recette en ligne, documentation, dossier sécurité                                 | Images publiées automatiquement depuis `master` (PR #29), documentation et dossier sécurité rédigés        | Recette prête pour Vercel (ADR 008), plateforme à faire valider par le formateur              |
 
 ### Réussites et difficultés
 
