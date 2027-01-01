@@ -21,6 +21,7 @@ flowchart LR
     MA((Déclarer une maintenance))
     GC((Gérer les comptes))
     J((Consulter le journal d'activité))
+    D((Consulter ses données et supprimer son compte))
 
     V --> C
     V --> R
@@ -31,6 +32,7 @@ flowchart LR
     M --> MR
     M --> AN
     M --> N
+    M --> D
 
     G --> L
     G --> T
@@ -38,6 +40,8 @@ flowchart LR
     G --> GR
     G --> MA
     G --> J
+    G --> N
+    G --> D
 
     A --> L
     A --> T
@@ -46,6 +50,8 @@ flowchart LR
     A --> MA
     A --> GC
     A --> J
+    A --> N
+    A --> D
 ```
 
 ## Séquence — Demander une réservation

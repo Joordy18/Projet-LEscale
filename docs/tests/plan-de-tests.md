@@ -99,33 +99,35 @@ adhérente Alice, ressources `Salle des Tilleuls` (salle) et `Studio des voix`
 Les résultats « obtenus » sont ceux de la dernière exécution : tous les tests
 passent (voir section 6).
 
-## 6. Résultats de la dernière exécution (12 octobre 2026)
+## 6. Résultats de la dernière exécution (1er janvier 2027)
 
 | Suite                  | Résultat                                    |
 | ---------------------- | ------------------------------------------- |
-| Unitaires (Vitest)     | 128 tests passés, 11 fichiers               |
+| Unitaires (Vitest)     | 129 tests passés, 11 fichiers               |
 | Intégration (Vitest)   | 28 tests passés, 2 fichiers                 |
-| Bout en bout (desktop) | 38 tests passés                             |
-| Bout en bout (mobile)  | 11 tests passés (parcours et accessibilité) |
+| Bout en bout (desktop) | 40 tests passés                             |
+| Bout en bout (mobile)  | 16 tests passés (parcours et accessibilité) |
 
 ## 7. Analyse des écarts
 
 Les tests de bout en bout ont révélé, avant livraison, des écarts corrigés :
 
-| Écart                                                                                   | Cause                                                       | Correction                                      |
-| --------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------- |
-| Aucun formulaire ne réagissait en production                                            | CSP à nonce incompatible avec les pages prérendues          | Rendu à la requête, ADR 007                     |
-| « Réinitialiser les filtres » gardait l'ancienne catégorie                              | Champs non contrôlés non recréés après navigation           | `key` sur le formulaire de recherche            |
-| Lien « Mon compte » sans nom accessible sur mobile (axe-core : `link-name`)             | Texte masqué par `display: none`                            | Texte conservé pour les lecteurs d'écran        |
-| Tableau défilable non atteignable au clavier (axe-core : `scrollable-region-focusable`) | Conteneur `overflow-x: auto` sans `tabindex`                | `role="region"`, `aria-label` et `tabIndex={0}` |
-| Message « réservation annulée » perdu                                                   | Le formulaire disparaissait avec la réservation de la liste | Message affiché par la page après redirection   |
-| Blocage de toutes les connexions depuis une adresse inconnue                            | Clé de limitation par IP même sans IP connue                | Clé IP appliquée seulement si une IP est connue |
+| Écart                                                                                             | Cause                                                       | Correction                                                 |
+| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------- |
+| Aucun formulaire ne réagissait en production                                                      | CSP à nonce incompatible avec les pages prérendues          | Rendu à la requête, ADR 007                                |
+| « Réinitialiser les filtres » gardait l'ancienne catégorie                                        | Champs non contrôlés non recréés après navigation           | `key` sur le formulaire de recherche                       |
+| Lien « Mon compte » sans nom accessible sur mobile (axe-core : `link-name`)                       | Texte masqué par `display: none`                            | Texte conservé pour les lecteurs d'écran                   |
+| Tableau défilable non atteignable au clavier (axe-core : `scrollable-region-focusable`)           | Conteneur `overflow-x: auto` sans `tabindex`                | `role="region"`, `aria-label` et `tabIndex={0}`            |
+| Message « réservation annulée » perdu                                                             | Le formulaire disparaissait avec la réservation de la liste | Message affiché par la page après redirection              |
+| Nom accessible du logo différent du texte visible (axe-core 4.14 : `label-content-name-mismatch`) | `aria-label` qui remplaçait le texte                        | Texte visible conservé, complété pour les lecteurs d'écran |
+| Blocage de toutes les connexions depuis une adresse inconnue                                      | Clé de limitation par IP même sans IP connue                | Clé IP appliquée seulement si une IP est connue            |
 
 ## 8. Limites connues
 
 - L'accessibilité est contrôlée automatiquement (axe-core, WCAG 2.2 AA) ; ce
-  contrôle ne couvre pas tout. Une vérification manuelle (lecteur d'écran,
-  navigation clavier complète) reste à faire avant la soutenance (RGAA).
+  contrôle ne couvre pas tout. Le parcours rechercher, réserver, annuler est
+  testé au clavier seul. L'application n'a pas été testée avec un
+  lecteur d'écran.
 - Les tests de bout en bout s'exécutent avec Chromium uniquement.
 - La limitation des tentatives de connexion est en mémoire : elle est propre à
   chaque instance du serveur.
