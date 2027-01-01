@@ -1,5 +1,6 @@
 import type { User } from '@/lib/domain/user';
 import { getServices } from '@/lib/services';
+import type { CreatedAccount } from '@/lib/services/user-service';
 import { accountSchema, activationSchema, roleChangeSchema } from '@/lib/validations/forms';
 import { executeForm, type Result } from './execute';
 import { requireUser } from './session';
@@ -17,9 +18,9 @@ export async function loadUsers(): Promise<{ users: User[]; currentUserId: strin
 /**
  * Crée un compte (EF-02).
  *
- * @param formData Identité, mot de passe initial et rôle.
+ * @param formData Identité et rôle.
  */
-export function createAccount(formData: FormData): Promise<Result<User>> {
+export function createAccount(formData: FormData): Promise<Result<CreatedAccount>> {
   return executeForm(accountSchema, formData, (actor, input) =>
     getServices().users.create(actor, input),
   );

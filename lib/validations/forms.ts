@@ -84,7 +84,6 @@ export const accountSchema = z.object({
   firstName: requiredText('Le prénom', 60),
   lastName: requiredText('Le nom', 60),
   email: z.email('Saisissez une adresse e-mail valide.').max(254),
-  password,
   role: z.enum(roles, { error: 'Choisissez un rôle.' }),
 });
 

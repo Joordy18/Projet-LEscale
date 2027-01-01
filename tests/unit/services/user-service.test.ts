@@ -18,20 +18,18 @@ const newAccount = {
   firstName: 'Camille',
   lastName: 'Martin',
   email: '  Camille.Martin@Escale.test ',
-  password: 'un-mot-de-passe-solide',
   role: 'MEMBER' as const,
 };
 
 describe('UserService.create (EF-02)', () => {
-  it('crée un compte avec un mot de passe haché et une adresse normalisée', async () => {
-    const user = await h.services.users.create(h.actors.admin, newAccount);
+  it('crée un compte avec un mot de passe généré, haché, et une adresse normalisée (Q-20)', async () => {
+    const { user, initialPassword } = await h.services.users.create(h.actors.admin, newAccount);
     const stored = h.repositories.users.items.find((item) => item.id === user.id)!;
 
     expect(user.email).toBe('camille.martin@escale.test');
-    expect(stored.passwordHash).not.toContain('un-mot-de-passe-solide');
-    await expect(h.hasher.verify('un-mot-de-passe-solide', stored.passwordHash)).resolves.toBe(
-      true,
-    );
+    expect(initialPassword).toMatch(/^[A-Za-z2-9]{16}$/);
+    expect(stored.passwordHash).not.toBe(initialPassword);
+    await expect(h.hasher.verify(initialPassword, stored.passwordHash)).resolves.toBe(true);
   });
 
   it('refuse un gestionnaire ou un adhérent (sécurité)', async () => {
@@ -40,18 +38,20 @@ describe('UserService.create (EF-02)', () => {
     await expectDomainError(h.services.users.create(null, newAccount), 'UNAUTHENTICATED');
   });
 
-  it('refuse une adresse déjà utilisée et un mot de passe trop court', async () => {
+  it('génère un mot de passe différent pour chaque compte', async () => {
+    const first = await h.services.users.create(h.actors.admin, newAccount);
+    const second = await h.services.users.create(h.actors.admin, {
+      ...newAccount,
+      email: 'autre@escale.test',
+    });
+
+    expect(first.initialPassword).not.toBe(second.initialPassword);
+  });
+
+  it('refuse une adresse déjà utilisée', async () => {
     await h.services.users.create(h.actors.admin, newAccount);
 
     await expectDomainError(h.services.users.create(h.actors.admin, newAccount), 'CONFLICT');
-    await expectDomainError(
-      h.services.users.create(h.actors.admin, {
-        ...newAccount,
-        email: 'autre@escale.test',
-        password: 'court',
-      }),
-      'VALIDATION',
-    );
   });
 });
 

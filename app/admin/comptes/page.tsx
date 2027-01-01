@@ -85,18 +85,14 @@ export default async function AccountsPage() {
 
         <section className="panel" aria-labelledby="titre-creation">
           <h2 id="titre-creation">Créer un compte</h2>
+          <p className="muted">
+            Le mot de passe initial est généré par l’application et affiché une seule fois, pour que
+            vous le remettiez à la personne.
+          </p>
           <ActionForm action={createAccountAction}>
             <Field name="firstName" label="Prénom" required maxLength={60} autoComplete="off" />
             <Field name="lastName" label="Nom" required maxLength={60} autoComplete="off" />
             <Field name="email" label="Adresse e-mail" type="email" required autoComplete="off" />
-            <Field
-              name="password"
-              label="Mot de passe initial"
-              type="password"
-              required
-              autoComplete="new-password"
-              hint="12 caractères au minimum. Communiquez-le à la personne de vive voix."
-            />
             <Field name="role" label="Rôle" as="select" required defaultValue="MEMBER">
               {roles.map((role) => (
                 <option key={role} value={role}>
