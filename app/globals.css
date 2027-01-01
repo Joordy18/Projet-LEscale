@@ -159,8 +159,14 @@ h3 {
   background: var(--white);
   box-shadow: 0 5px 16px #776c5c12;
 }
-.panel + .panel {
+.panel + .panel,
+.stat-grid + .panel {
   margin-top: 20px;
+}
+/* Dans une grille, l'espacement vient de `gap` : une marge décalerait les panneaux. */
+.two-columns > .panel,
+.stat-grid > .panel {
+  margin-top: 0;
 }
 .panel h2 {
   margin: 0 0 14px;
