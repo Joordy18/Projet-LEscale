@@ -39,28 +39,28 @@ une même période de travail. Ils peuvent représenter une étape du planning o
 un jalon d'évaluation. Les jalons d'évaluation officiels sont signalés dans la
 colonne « Nature ».
 
-| Milestone GitHub             | Période          | Contenu                                                                                             | Nature                                      | État                 |
-| ---------------------------- | ---------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------- | -------------------- |
-| J1-J2 Tutoriel Next.js       | J1-J2            | Cours d'introduction et tutoriel officiel Next.js                                                   | Étape de travail                            | En cours             |
-| J2-J3 Analyse et conception  | J2-J3            | Analyse des besoins, user stories, maquettes, modèle de données, architecture, Docker Compose et CI | Remise de livrables au J3                   | En cours             |
-| J3-J5 Démonstration du socle | J3-J5            | Authentification, rôles, catalogue et mise en place des couches                                     | Jalon officiel 1 : démonstration au J5      | Prêt                 |
-| Mi-décembre Étape 3          | J5 à mi-décembre | Réservations, règles métier, validation gestionnaire et tests unitaires                             | Jalon officiel 2 : pull request « Étape 3 » | Réalisé (à intégrer) |
-| J8 Préparation finale        | J7-J8            | Déploiement, documentation, tests finaux et préparation de la soutenance                            | Étape de finalisation                       | À faire              |
-| J9 Version v1.0              | J9               | Gel du code, tag `v1.0` et soutenance                                                               | Jalon officiel 3 : évaluation finale        | À faire              |
+| Milestone GitHub             | Période          | Contenu                                                                                             | Nature                                      | État                                          |
+| ---------------------------- | ---------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------- | --------------------------------------------- |
+| J1-J2 Tutoriel Next.js       | J1-J2            | Cours d'introduction et tutoriel officiel Next.js                                                   | Étape de travail                            | Terminé                                       |
+| J2-J3 Analyse et conception  | J2-J3            | Analyse des besoins, user stories, maquettes, modèle de données, architecture, Docker Compose et CI | Remise de livrables au J3                   | Terminé                                       |
+| J3-J5 Démonstration du socle | J3-J5            | Authentification, rôles, catalogue et mise en place des couches                                     | Jalon officiel 1 : démonstration au J5      | Socle terminé, démonstration non réalisée     |
+| Mi-décembre Étape 3          | J5 à mi-décembre | Réservations, règles métier, validation gestionnaire et tests unitaires                             | Jalon officiel 2 : pull request « Étape 3 » | Terminé : PR #12, intégrée le 9 novembre 2026 |
+| J8 Préparation finale        | J7-J8            | Déploiement, documentation, tests finaux et préparation de la soutenance                            | Étape de finalisation                       | En cours                                      |
+| J9 Version v1.0              | J9               | Gel du code, tag `v1.0` et soutenance                                                               | Jalon officiel 3 : évaluation finale        | À faire                                       |
 
 ## 4. Livrables et échéances
 
-| Livrable                     | Contenu attendu                                                                                              | Échéance                                | État     |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------- | -------- |
-| Dossier d'analyse            | User stories, critères d'acceptation, cas d'utilisation, questions client, hypothèses, maquettes et parcours | J3 puis mise à jour continue            | En cours |
-| Dossier de conception        | Modèles de données, diagrammes, architecture, ADR et éco-conception                                          | J3 puis mise à jour continue            | En cours |
-| Code source                  | Application, migrations, seed, Docker Compose et variables d'environnement                                   | J9                                      | À faire  |
-| Plan de tests                | Tests unitaires, d'intégration, de sécurité et de bout en bout                                               | Tests unitaires au jalon 2, final au J9 | À faire  |
-| Pipeline CI/CD               | Lint, tests, build puis déploiement automatique en recette                                                   | CI au J3, CD au J8                      | En cours |
-| README                       | Présentation, installation et lancement local                                                                | À jour au jalon 1, final au J9          | En cours |
-| Documentation de déploiement | Variables d'environnement, déploiement, rollback, tests et sauvegarde/restauration                           | J9                                      | À faire  |
-| Dossier sécurité             | Checklist OWASP Top 10 et journal de veille                                                                  | J9                                      | À faire  |
-| Support de soutenance        | Présentation, démonstration, choix techniques et bilan                                                       | J9                                      | À faire  |
+| Livrable                     | Contenu attendu                                                                                              | Échéance                                | État                                   |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------- | -------------------------------------- |
+| Dossier d'analyse            | User stories, critères d'acceptation, cas d'utilisation, questions client, hypothèses, maquettes et parcours | J3 puis mise à jour continue            | Fait                                   |
+| Dossier de conception        | Modèles de données, diagrammes, architecture, ADR et éco-conception                                          | J3 puis mise à jour continue            | Fait                                   |
+| Code source                  | Application, migrations, seed, Docker Compose et variables d'environnement                                   | J9                                      | Fait, tag `v1.0` à poser au J9         |
+| Plan de tests                | Tests unitaires, d'intégration, de sécurité et de bout en bout                                               | Tests unitaires au jalon 2, final au J9 | Fait                                   |
+| Pipeline CI/CD               | Lint, tests, build puis déploiement automatique en recette                                                   | CI au J3, CD au J8                      | CI faite ; CD prêt, recette à brancher |
+| README                       | Présentation, installation et lancement local                                                                | À jour au jalon 1, final au J9          | Fait                                   |
+| Documentation de déploiement | Variables d'environnement, déploiement, rollback, tests et sauvegarde/restauration                           | J9                                      | Faite, à vérifier sur la recette       |
+| Dossier sécurité             | Checklist OWASP Top 10 et journal de veille                                                                  | J9                                      | Fait, veille continue                  |
+| Support de soutenance        | Présentation, démonstration, choix techniques et bilan                                                       | J9                                      | À faire                                |
 
 ## 5. Travail intersession
 
@@ -102,12 +102,25 @@ importantes.
 
 ## 7. Bilan prévu et réalisé
 
-Cette section est complétée progressivement. État au 12 octobre 2026 (brouillon à relire avant la soutenance).
+État au 1er janvier 2027, à compléter après le déploiement en recette et avant
+la soutenance. Les étapes sont celles du cahier des charges (section 9).
 
-| Étape                           | Objectif prévu                                                                   | Réalisation                                                                                                     | Écart                                                                                                 | Difficultés                                                                                      | Réussites                                         | Actions correctives                                                         |
-| ------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------- | --------------------------------------------------------------------------- |
-| Étape 1 : socle technique       | Mettre en place Next.js, TypeScript, Docker Compose, le README et la CI initiale | À compléter                                                                                                     | À compléter                                                                                           | À compléter                                                                                      | À compléter                                       | À compléter                                                                 |
-| Étape 2 : analyse et conception | Produire les dossiers d'analyse et de conception                                 | À compléter                                                                                                     | À compléter                                                                                           | À compléter                                                                                      | À compléter                                       | À compléter                                                                 |
-| Étape 3 : réservations          | Développer les réservations, les règles métier et les tests                      | Réservation, annulation, validation/refus motivé, expiration, maintenance, règles R1 à R8, 123 tests unitaires  | Réalisée avant le J5, en avance sur le planning                                                       | Concurrence (résolue par la base, ADR 004) ; règles du client encore floues (RC-xx, H-05 à H-11) | Chaque règle est testée à trois niveaux           | Faire valider les hypothèses par le client dès réception du compte rendu    |
-| Étape 4 : suivi de l'activité   | Ajouter les notifications, le journal et les tests de sécurité                   | Notifications et journal (MongoDB), tableau de bord, tests de sécurité, 37 + 11 tests de bout en bout, axe-core | Réalisée en avance                                                                                    | CSP à nonce incompatible avec les Cache Components (ADR 007)                                     | Les tests e2e ont trouvé 6 écarts avant livraison | Vérification manuelle de l'accessibilité (clavier, lecteur d'écran) à faire |
-| Étape 5 : déploiement           | Déployer en recette et finaliser la documentation                                | Dockerfile multi-cibles, Compose de recette, workflows CI et CD, sauvegarde/restauration testée, documentation  | Partielle : image de production non construite en local (proxy HTTPS du poste) ; recette non déployée | Interception TLS sur le poste de développement                                                   | Restauration vérifiée sur les deux bases          | Valider la plateforme avec le formateur, déployer, vérifier le rollback     |
+| Étape                                   | Prévu                                                                             | Réalisé                                                                                                    | Écart et explication                                                                          |
+| --------------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Tutoriel Next.js (J1-J2)                | Chapitres 1 à 16 du tutoriel officiel, environnement de travail                   | Tutoriel terminé ; Next.js, TypeScript strict, Docker Compose et CI initiale intégrés le 7 octobre (PR #7) | Aucun                                                                                         |
+| Étape 1 : analyse et conception (J2-J3) | Dossiers d'analyse et de conception remis au J3                                   | Remis les 7 et 8 octobre (PR #8, #9, #10), maquettes Figma référencées le 9 octobre (PR #11)               | Pas de compte rendu client : réponses tirées des notes, hypothèses H-05 à H-11 à confirmer    |
+| Étape 2 : socle applicatif (J3-J5)      | Authentification, rôles, catalogue, couches                                       | Socle prêt le 12 octobre                                                                                   | La démonstration du J5 n'a pas été faite                                                      |
+| Étape 3 : réservations (mi-décembre)    | Réservations, règles R1 à R8, validation, tests unitaires, diagrammes, sauvegarde | Développé le 12 octobre, intégré le 9 novembre (PR #12)                                                    | En avance d'un mois sur le jalon. Concurrence résolue par une contrainte de la base (ADR 004) |
+| Étape 4 : suivi de l'activité (J6-J7)   | Journal, notifications, tests de sécurité et de bout en bout                      | Réalisé avec l'étape 3, tableau de bord compris                                                            | En avance. CSP à nonce incompatible avec les Cache Components (ADR 007)                       |
+| Étape 5 : déploiement (J7-J8)           | Recette en ligne, documentation, dossier sécurité                                 | Images publiées automatiquement depuis `master` (PR #29), documentation et dossier sécurité rédigés        | Recette non déployée : plateforme à faire valider par le formateur                            |
+
+### Réussites et difficultés
+
+- **Réussites** : chaque règle de gestion est testée, les tests de bout en bout
+  et une revue par rôle ont trouvé des défauts avant la livraison (annulation
+  impossible pour un gestionnaire, photos de plus de 1 Mo refusées, tableaux
+  illisibles sur mobile).
+- **Difficultés** : règles du client encore floues, interception TLS sur le poste
+  de développement.
+- **À refaire autrement** : découper en pull requests plus petites. La PR #12
+  regroupait trois étapes, ce qui la rendait difficile à relire.

@@ -90,9 +90,26 @@ valeur de `SEED_PASSWORD` (voir `.env.example`).
    (Les listes appliquent aussi l'expiration à chaque affichage : la tâche
    garantit que les adhérents sont prévenus même sans visite.)
 
+6. Après le premier démarrage, charger les comptes et le catalogue de
+   démonstration. Il n'y a pas d'inscription libre : sans cette étape, personne
+   ne peut se connecter.
+
+   ```bash
+   docker compose -f docker-compose.recette.yml --env-file .env.recette run --rm \
+     -e SEED_PASSWORD='un-mot-de-passe-long' -e SEED_ONLY_IF_EMPTY=true \
+     migrate npx prisma db seed
+   ```
+
+   Choisir un mot de passe propre à la recette : la valeur par défaut est
+   publique (`.env.example`). `SEED_ONLY_IF_EMPTY` protège une base déjà remplie.
+
+Cette procédure a été répétée le 1er janvier 2027 sur un poste de développement,
+avec les images publiées par la CI : migrations, démarrage, jeu d'essai,
+connexion et tâche planifiée fonctionnent.
+
 ### 4.2 Déploiement automatique
 
-À chaque intégration sur `master`, le workflow `.github/workflows/deploy.yml` :
+Quand la CI réussit sur `master` (et seulement dans ce cas), le workflow `.github/workflows/deploy.yml` :
 
 1. construit l'image `runner` et l'image `migrate`, étiquetées `master` et
    `sha-<commit>`, et les publie sur GHCR ;
@@ -184,5 +201,6 @@ Playwright sont conservés 7 jours en cas d'échec.
 | Docker Desktop ne démarre pas (`… engine.sock … cannot be accessed`) | Fichier de socket périmé dans `%LOCALAPPDATA%\Docker\run` ou `docker-secrets-engine`, que Windows refuse de supprimer. Le supprimer depuis WSL : `wsl -d docker-desktop -e rm -f /mnt/host/c/Users/<nom>/AppData/Local/Docker/run/<fichier>`. |
 | `npm ci` échoue dans Docker : `UNABLE_TO_VERIFY_LEAF_SIGNATURE`      | Un antivirus ou un proxy intercepte HTTPS : l'exclure pour Docker (ne pas désactiver la vérification TLS).                                                                                                                                    |
 | `Cannot find native binding` au lancement de Vitest                  | Bug npm sur les dépendances optionnelles : supprimer `node_modules` et `package-lock.json`, puis `npm install`.                                                                                                                               |
+| Dépendances anciennes dans le conteneur après une mise à jour        | Le volume `node_modules` est réutilisé : `docker compose up --build -V` le recrée.                                                                                                                                                            |
 | Port 3000 déjà utilisé                                               | Un autre conteneur `lescale-app` tourne : `docker compose stop app`.                                                                                                                                                                          |
 | Formulaires inertes en production                                    | Page prérendue sans nonce CSP : voir l'ADR 007 (ne pas réactiver `cacheComponents`).                                                                                                                                                          |

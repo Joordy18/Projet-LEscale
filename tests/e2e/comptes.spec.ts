@@ -1,19 +1,27 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { accounts, login, logout } from './support';
+
+/** Lit le mot de passe généré, affiché une seule fois à l'administrateur (Q-20). */
+async function readInitialPassword(page: Page) {
+  const message = page.getByText(/^Le compte a été créé\. Mot de passe initial : \S{16} /);
+
+  await expect(message).toBeVisible();
+
+  return /initial : (\S{16}) /.exec((await message.textContent()) ?? '')![1];
+}
 
 // Gestion des comptes par l'administrateur (EF-02, R7).
 test('l’administrateur crée un compte puis le désactive (R7)', async ({ page }) => {
   const email = 'nouveau.membre@lescale.test';
-  const password = 'Un-mot-de-passe-solide-1';
 
   await login(page, accounts.admin);
   await page.goto('/admin/comptes');
   await page.getByLabel(/^Prénom/).fill('Nina');
   await page.getByLabel(/^Nom \(/).fill('Dupuis');
   await page.getByLabel(/^Adresse e-mail/).fill(email);
-  await page.getByLabel(/^Mot de passe initial/).fill(password);
   await page.getByRole('button', { name: 'Créer le compte' }).click();
-  await expect(page.getByText('Le compte a été créé.')).toBeVisible();
+  const password = await readInitialPassword(page);
+
   await expect(page.getByText(email)).toBeVisible();
   await logout(page);
 
@@ -80,16 +88,15 @@ test('un adhérent supprime son compte : ses réservations passées sont anonymi
   page,
 }) => {
   const email = 'a.supprimer@lescale.test';
-  const password = 'Un-mot-de-passe-solide-2';
 
   await login(page, accounts.admin);
   await page.goto('/admin/comptes');
   await page.getByLabel(/^Prénom/).fill('Paul');
   await page.getByLabel(/^Nom \(/).fill('Temporaire');
   await page.getByLabel(/^Adresse e-mail/).fill(email);
-  await page.getByLabel(/^Mot de passe initial/).fill(password);
   await page.getByRole('button', { name: 'Créer le compte' }).click();
-  await expect(page.getByText('Le compte a été créé.')).toBeVisible();
+  const password = await readInitialPassword(page);
+
   await logout(page);
 
   await login(page, email, password);

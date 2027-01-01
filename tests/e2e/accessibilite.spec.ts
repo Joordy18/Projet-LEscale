@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
-import { accounts, login } from './support';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { accounts, login, slotInDays } from './support';
 
 // Accessibilité WCAG 2.2 AA sur les parcours principaux (CDC 6.3) : contrôle automatique avec axe-core,
 // à compléter par une vérification manuelle (clavier, lecteur d'écran) selon le RGAA.
@@ -54,6 +54,7 @@ test.describe('parcours connecté', () => {
     for (const path of [
       '/gestion',
       '/gestion/demandes',
+      '/gestion/reservations',
       '/gestion/ressources',
       '/gestion/ressources/nouveau',
       '/gestion/journal',
@@ -62,6 +63,56 @@ test.describe('parcours connecté', () => {
       await expectNoViolations(page);
     }
   });
+});
+
+/** Avance avec la touche Tab jusqu'à l'élément voulu, comme une personne sans souris. */
+async function tabTo(page: Page, target: Locator) {
+  await expect(target).toBeVisible();
+
+  for (let press = 0; press < 80; press += 1) {
+    await page.keyboard.press('Tab');
+
+    if (await target.evaluate((element) => element === document.activeElement)) {
+      return;
+    }
+  }
+
+  throw new Error(`Élément inatteignable au clavier : ${target}`);
+}
+
+test('rechercher, réserver et annuler se font au clavier seul (CDC 6.3)', async ({ page }) => {
+  await login(page, accounts.ines);
+
+  // Recherche
+  await page.goto('/');
+  await tabTo(page, page.getByLabel('Mot-clé'));
+  await page.keyboard.type('charmilles');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: /1 ressource proposée/ })).toBeVisible();
+  await tabTo(page, page.getByRole('link', { name: /Voir le détail/ }));
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { level: 1, name: 'Salle des Charmilles' })).toBeVisible();
+
+  // Réservation ; la saisie dans le sélecteur de date dépend de la langue du navigateur, d'où `fill`.
+  const slot = slotInDays(11, '16:00', '17:00');
+
+  await tabTo(page, page.getByRole('link', { name: /^Réserver/ }));
+  await page.keyboard.press('Enter');
+  await tabTo(page, page.getByLabel(/^Début/));
+  await page.getByLabel(/^Début/).fill(slot.startsAt);
+  await tabTo(page, page.getByLabel(/^Fin/));
+  await page.getByLabel(/^Fin/).fill(slot.endsAt);
+  await tabTo(page, page.getByRole('button', { name: 'Confirmer la réservation' }));
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.alert-success')).toContainText('C’est réservé');
+
+  // Annulation
+  await tabTo(
+    page,
+    page.getByRole('button', { name: /Annuler la réservation de Salle des Charmilles/ }),
+  );
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('La réservation a été annulée.')).toBeVisible();
 });
 
 test('le formulaire de connexion est utilisable au clavier seul', async ({ page }) => {
@@ -75,6 +126,12 @@ test('le formulaire de connexion est utilisable au clavier seul', async ({ page 
   await page.keyboard.type('Escale-demo-2026!');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL('/');
+});
+
+test('la page des comptes n’a pas de violation détectable', async ({ page }) => {
+  await login(page, accounts.admin);
+  await page.goto('/admin/comptes');
+  await expectNoViolations(page);
 });
 
 test('les erreurs de formulaire sont annoncées et reliées à leur champ', async ({ page }) => {

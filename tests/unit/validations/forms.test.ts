@@ -1,20 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { accountSchema } from '@/lib/validations/forms';
+import { passwordChangeSchema } from '@/lib/validations/forms';
 
-const account = {
-  firstName: 'Alice',
-  lastName: 'Martin',
-  email: 'alice@lescale.test',
-  role: 'MEMBER',
-};
+const change = (newPassword: string) =>
+  passwordChangeSchema.safeParse({
+    currentPassword: 'ancien',
+    newPassword,
+    confirmation: newPassword,
+  }).success;
 
-describe('accountSchema', () => {
+describe('passwordChangeSchema', () => {
   it('accepte un mot de passe de 12 caractères', () => {
-    expect(accountSchema.safeParse({ ...account, password: 'Abcdefgh1234' }).success).toBe(true);
+    expect(change('Abcdefgh1234')).toBe(true);
   });
 
   it('refuse un mot de passe trop court ou fait uniquement d’espaces', () => {
-    expect(accountSchema.safeParse({ ...account, password: 'court' }).success).toBe(false);
-    expect(accountSchema.safeParse({ ...account, password: ' '.repeat(12) }).success).toBe(false);
+    expect(change('court')).toBe(false);
+    expect(change(' '.repeat(12))).toBe(false);
   });
 });

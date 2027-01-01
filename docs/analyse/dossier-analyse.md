@@ -1,8 +1,9 @@
 # Dossier d'analyse — L'Escale
 
-| Date       | Changement                                                                                         |
-| ---------- | -------------------------------------------------------------------------------------------------- |
-| 12/10/2026 | Intégration des notes de l'entretien client (sections 6.1, 7, 7.2 et 12) ; compte rendu en attente |
+| Date       | Changement                                                                                                                                               |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 12/10/2026 | Intégration des notes de l'entretien client (sections 6.1, 7, 7.2 et 12) ; compte rendu en attente                                                       |
+| 01/01/2027 | Mot de passe initial généré par l'application, conformément à Q-20 ; aucun compte rendu fourni par le client, les notes d'entretien servent de référence |
 
 ## 1. Présentation du projet
 
@@ -254,10 +255,10 @@ Chaque règle devra être couverte par au moins un test automatisé.
 ### 6.1 Règles complémentaires issues de l'entretien (provisoires)
 
 Ces règles proviennent des notes prises pendant l'entretien avec le client.
-Elles restent provisoires jusqu'à la réception du compte rendu officiel. Elles
-sont néanmoins **implémentées de façon provisoire** (constantes isolées dans
-`lib/domain/reservation-rules.ts`) afin de présenter une application complète ;
-à la réception du compte rendu, elles seront ajustées ou retirées sans réécriture.
+Le client n'a pas fourni de compte rendu écrit : elles restent donc à confirmer.
+Elles sont **implémentées** avec des constantes isolées dans
+`lib/domain/reservation-rules.ts`, pour pouvoir être ajustées ou retirées sans
+réécriture.
 
 | Code  | Règle provisoire                                                                                                                                                     | Source     | Statut      |
 | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ----------- |
@@ -277,9 +278,8 @@ sont néanmoins **implémentées de façon provisoire** (constantes isolées dan
 ## 7. Questions posées au client
 
 Les réponses ci-dessous sont reformulées à partir des notes prises pendant
-l'entretien. Le compte rendu officiel du client n'a pas encore été reçu : à sa
-réception, chaque réponse sera comparée aux notes puis passée au statut
-« Validée ». Les notes brutes sont conservées telles quelles en annexe
+l'entretien. Le client n'a pas fourni de compte rendu écrit : ces notes servent
+de référence. Les notes brutes sont conservées telles quelles en annexe
 (section 12).
 
 Statuts utilisés :
@@ -397,8 +397,8 @@ pas été validée.
 ## 7.2. Points à relancer auprès du client
 
 Ces points sont ambigus ou contradictoires dans les notes d'entretien. Ils
-seront vérifiés dans le compte rendu, puis reposés au client s'ils n'y sont
-pas tranchés.
+sont à reposer au client ; en attendant, l'application applique les hypothèses
+de la section 8.
 
 | Référence | Point à clarifier                                                                                                                                                                                               | Questions liées   |
 | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
@@ -415,19 +415,19 @@ pas tranchés.
 Tant que le client n'a pas répondu, les hypothèses doivent être clairement
 identifiées et ne doivent pas être présentées comme des décisions définitives.
 
-| Référence | Hypothèse provisoire                                                                                                                                           | Justification                                                                                                  | Validation                                |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| H-01      | Les catégories principales sont salle, studio, véhicule et matériel.                                                                                           | Elles sont explicitement citées dans les deux documents.                                                       | Confirmée en entretien (Q-08), CR attendu |
-| H-02      | Les notifications sont stockées dans MongoDB avec le journal d'activité.                                                                                       | Cette organisation est imposée par le cahier des charges.                                                      | Validée par la contrainte technique       |
-| H-03      | Les réservations passées sont anonymisées lors de la suppression d'un compte.                                                                                  | Cette règle est explicitement indiquée dans l'expression de besoin.                                            | Validée par le besoin                     |
-| H-04      | Le fuseau horaire utilisé sera celui communiqué par le client.                                                                                                 | Les documents ne donnent pas encore de fuseau explicite.                                                       | À confirmer                               |
-| H-05      | Le studio se réserve 4 heures au maximum, comme une salle (R2).                                                                                                | R2 ne précise que les salles (4 h), le matériel et le véhicule (3 jours).                                      | À confirmer (question à poser)            |
-| H-06      | Aucun temps de battement n'est appliqué entre deux réservations (RC-03).                                                                                       | Q-01 contient des durées contradictoires (RL-01) ; la valeur par catégorie est paramétrable (`bufferMinutes`). | En attente du compte rendu                |
-| H-07      | Une maintenance est une période datée avec un motif, annulable mais non modifiable (RL-02, RC-07).                                                             | R5 et EF-10 parlent d'une « période ».                                                                         | À confirmer                               |
-| H-08      | Les comptes sont créés par l'administrateur seul, sans changement de mot de passe obligatoire à la première connexion ni vérification d'e-mail (RL-04, RL-05). | Le CDC exclut l'inscription libre et ne prévoit pas de messagerie obligatoire.                                 | À confirmer                               |
-| H-09      | À la suppression d'un compte, les réservations à venir sont annulées et les passées anonymisées ; le journal ne contient que des identifiants (RL-06).         | Besoin explicite d'anonymisation des réservations passées (section 7 de la FEB).                               | À confirmer                               |
-| H-10      | Les salles et le studio se réservent du lundi au samedi, 8 h–20 h ; le matériel et le véhicule à toute heure, dimanche compris (RL-07).                        | Q-04 : le matériel et le véhicule peuvent chevaucher la fermeture.                                             | À confirmer                               |
-| H-11      | Une ressource ne peut pas être retirée du catalogue tant qu'elle a des réservations à venir.                                                                   | Évite des réservations sur une ressource introuvable ; l'archivage conserve l'historique (RC-11).              | À confirmer                               |
+| Référence | Hypothèse provisoire                                                                                                                                                                                                                                  | Justification                                                                                                  | Validation                          |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| H-01      | Les catégories principales sont salle, studio, véhicule et matériel.                                                                                                                                                                                  | Elles sont explicitement citées dans les deux documents.                                                       | Confirmée en entretien (Q-08)       |
+| H-02      | Les notifications sont stockées dans MongoDB avec le journal d'activité.                                                                                                                                                                              | Cette organisation est imposée par le cahier des charges.                                                      | Validée par la contrainte technique |
+| H-03      | Les réservations passées sont anonymisées lors de la suppression d'un compte.                                                                                                                                                                         | Cette règle est explicitement indiquée dans l'expression de besoin.                                            | Validée par le besoin               |
+| H-04      | Le fuseau horaire utilisé sera celui communiqué par le client.                                                                                                                                                                                        | Les documents ne donnent pas encore de fuseau explicite.                                                       | À confirmer                         |
+| H-05      | Le studio se réserve 4 heures au maximum, comme une salle (R2).                                                                                                                                                                                       | R2 ne précise que les salles (4 h), le matériel et le véhicule (3 jours).                                      | À confirmer (question à poser)      |
+| H-06      | Aucun temps de battement n'est appliqué entre deux réservations (RC-03).                                                                                                                                                                              | Q-01 contient des durées contradictoires (RL-01) ; la valeur par catégorie est paramétrable (`bufferMinutes`). | À confirmer                         |
+| H-07      | Une maintenance est une période datée avec un motif, annulable mais non modifiable (RL-02, RC-07).                                                                                                                                                    | R5 et EF-10 parlent d'une « période ».                                                                         | À confirmer                         |
+| H-08      | Les comptes sont créés par l'administrateur seul. Le mot de passe initial est généré par l'application et affiché une seule fois (Q-20), sans changement de mot de passe obligatoire à la première connexion ni vérification d'e-mail (RL-04, RL-05). | Le CDC exclut l'inscription libre et ne prévoit pas de messagerie obligatoire.                                 | À confirmer                         |
+| H-09      | À la suppression d'un compte, les réservations à venir sont annulées et les passées anonymisées ; le journal ne contient que des identifiants (RL-06).                                                                                                | Besoin explicite d'anonymisation des réservations passées (section 7 de la FEB).                               | À confirmer                         |
+| H-10      | Les salles et le studio se réservent du lundi au samedi, 8 h–20 h ; le matériel et le véhicule à toute heure, dimanche compris (RL-07).                                                                                                               | Q-04 : le matériel et le véhicule peuvent chevaucher la fermeture.                                             | À confirmer                         |
+| H-11      | Une ressource ne peut pas être retirée du catalogue tant qu'elle a des réservations à venir.                                                                                                                                                          | Évite des réservations sur une ressource introuvable ; l'archivage conserve l'historique (RC-11).              | À confirmer                         |
 
 ## 9. Parcours principaux à maquetter
 
@@ -520,10 +520,7 @@ flowchart LR
 
 ## 11. Points à compléter après échange avec le client
 
-- comparer les réponses « Répondue (notes) » au compte rendu du client dès sa
-  réception, puis les passer au statut « Validée » ;
-- reposer au client les points de la section 7.2 qui ne sont pas tranchés par
-  le compte rendu ;
+- reposer au client les points de la section 7.2 ;
 - poser les questions restées « Ouvertes » ;
 - transformer les règles RC-xx confirmées en règles de gestion testées ;
 - transformer les hypothèses validées en décisions documentées ;

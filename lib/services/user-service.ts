@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import { conflictError, forbiddenError, notFoundError, validationError } from '@/lib/domain/errors';
 import type { ReservationDetails } from '@/lib/domain/reservation';
 import type { Notification } from '@/lib/domain/notification';
@@ -15,9 +16,22 @@ export type NewAccount = {
   firstName: string;
   lastName: string;
   email: string;
-  password: string;
   role: Role;
 };
+
+/** Compte créé, avec son mot de passe initial en clair : il n'est affiché qu'une fois. */
+export type CreatedAccount = { user: User; initialPassword: string };
+
+/** Alphabet sans caractères ambigus (0/O, 1/l/I) : le mot de passe est remis de vive voix ou sur papier. */
+const PASSWORD_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+
+/** Génère un mot de passe aléatoire de 16 caractères (générateur cryptographique). */
+function generatePassword(): string {
+  return Array.from(
+    { length: 16 },
+    () => PASSWORD_ALPHABET[randomInt(PASSWORD_ALPHABET.length)],
+  ).join('');
+}
 
 /** Données personnelles d'un utilisateur, pour l'exercice du droit d'accès (RGPD). */
 export type PersonalData = {
@@ -61,17 +75,17 @@ export class UserService {
 
   /**
    * Crée un compte. Il n'existe pas d'inscription libre : seul l'administrateur
-   * crée des comptes.
+   * crée des comptes. Le mot de passe initial est généré par l'application et
+   * remis à l'adhérent par l'équipe (Q-20) ; seul son hash est conservé.
    *
    * @param actor Personne connectée.
-   * @param account Identité, mot de passe initial et rôle.
+   * @param account Identité et rôle.
+   * @returns Le compte et son mot de passe initial, à afficher une seule fois.
    */
-  async create(actor: Actor | null, account: NewAccount): Promise<User> {
+  async create(actor: Actor | null, account: NewAccount): Promise<CreatedAccount> {
     assertCan(actor, 'user:manage');
 
     const email = account.email.trim().toLowerCase();
-
-    this.assertPasswordStrength(account.password);
 
     if (!roles.includes(account.role)) {
       throw validationError('Ce rôle n’existe pas.');
@@ -81,11 +95,12 @@ export class UserService {
       throw conflictError('Un compte existe déjà avec cette adresse e-mail.');
     }
 
+    const initialPassword = generatePassword();
     const user = await this.users.create({
       firstName: account.firstName.trim(),
       lastName: account.lastName.trim(),
       email,
-      passwordHash: await this.hasher.hash(account.password),
+      passwordHash: await this.hasher.hash(initialPassword),
       role: account.role,
     });
 
@@ -97,7 +112,7 @@ export class UserService {
       metadata: { role: user.role },
     });
 
-    return user;
+    return { user, initialPassword };
   }
 
   /**

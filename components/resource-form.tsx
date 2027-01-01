@@ -71,7 +71,7 @@ export function ResourceForm({ action, resource, submitLabel }: ResourceFormProp
             label="Photo"
             type="file"
             accept="image/jpeg,image/png,image/webp"
-            hint="JPEG, PNG ou WebP, 2 Mo au maximum. Sans nouvelle photo, la photo actuelle est conservée."
+            hint={`JPEG, PNG ou WebP, 2 Mo au maximum.${resource?.photoUrl ? ' Sans nouvelle photo, la photo actuelle est conservée.' : ''}`}
           />
         </div>
       </div>

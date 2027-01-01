@@ -9,10 +9,10 @@ import type { FormState } from './form-state';
 import { markAllNotificationsRead, markNotificationRead } from './monitoring-controller';
 
 /**
- * Crée un compte (EF-02).
+ * Crée un compte (EF-02) et affiche une seule fois le mot de passe initial généré.
  *
  * @param _previous État précédent du formulaire.
- * @param formData Identité, mot de passe initial et rôle.
+ * @param formData Identité et rôle.
  */
 export async function createAccountAction(
   _previous: FormState,
@@ -22,7 +22,13 @@ export async function createAccountAction(
 
   revalidatePath('/admin/comptes');
 
-  return toFormState(result, 'Le compte a été créé.', formData);
+  return toFormState(
+    result,
+    result.success
+      ? `Le compte a été créé. Mot de passe initial : ${result.data.initialPassword} — notez-le maintenant, il ne sera plus affiché.`
+      : '',
+    formData,
+  );
 }
 
 /**

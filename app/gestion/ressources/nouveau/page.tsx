@@ -4,7 +4,7 @@ import { ResourceForm } from '@/components/resource-form';
 import { createResourceAction } from '@/lib/controllers/resource-actions';
 import { requireUser } from '@/lib/controllers/session';
 
-export const metadata: Metadata = { title: 'Nouvelle ressource' };
+export const metadata: Metadata = { title: 'Ajouter une ressource' };
 
 /** Création d'une ressource (EF-09). */
 export default async function NewResourcePage() {
