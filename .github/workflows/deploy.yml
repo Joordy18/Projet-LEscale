@@ -1,11 +1,13 @@
 name: Deploy (recette)
 
-# Déploiement continu : chaque intégration sur master publie une image puis met à jour l'environnement de recette.
+# Déploiement continu : quand la CI réussit sur master, une image est publiée puis la recette est mise à jour.
 # Le serveur de recette (plateforme à faire valider par le formateur) est décrit dans docs/deploiement/deploiement.md.
 # Tant que les secrets RECETTE_* ne sont pas définis dans GitHub, seule l'image est publiée.
 
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches:
       - master
   workflow_dispatch:
@@ -26,17 +28,22 @@ jobs:
   publish:
     name: Publier l'image
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'push' }}
+    # « push » écarte les pull requests d'un fork dont la branche s'appellerait aussi master.
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
     outputs:
       tag: sha-${{ steps.meta.outputs.short }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
 
       - name: Compute tag
         id: meta
-        run: echo "short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: echo "short=${SHA::7}" >> "$GITHUB_OUTPUT"
 
       - name: Login to GHCR
         uses: docker/login-action@v3
