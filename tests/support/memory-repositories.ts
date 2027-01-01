@@ -462,6 +462,10 @@ export class MemoryPhotoStorage implements PhotoStorage {
     return url;
   }
 
+  async read() {
+    return null;
+  }
+
   async remove(url: string) {
     this.files.delete(url);
   }

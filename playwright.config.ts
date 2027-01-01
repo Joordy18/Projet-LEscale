@@ -37,7 +37,6 @@ export default defineConfig({
       AUTH_URL: baseURL,
       SHOW_DEMO_ACCOUNTS: 'false',
       CRON_SECRET: 'cron-secret-de-test',
-      UPLOAD_DIR: '.uploads-e2e',
     },
   },
 });

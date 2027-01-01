@@ -64,7 +64,7 @@ job ; les trois suites sont exécutées à chaque pull request.
 | A01 Accès aux données d'autrui (IDOR)  | `reservation-service` : annuler/consulter la réservation d'un autre → introuvable ; `securite` : un adhérent ne voit que ses réservations, ne peut pas ouvrir une demande |
 | A01 Droits par rôle côté serveur       | `misc-services` (matrice des permissions), `user-service`, `resource-service`, `maintenance-service` : adhérent refusé                                                    |
 | A01 Rôle périmé après changement       | `comptes` : le rôle retiré prend effet immédiatement ; `auth-service` : rôle relu en base                                                                                 |
-| A03 Injection / fichiers               | `resource-service` : photo falsifiée refusée (signature du fichier) ; `securite` : traversée de chemin sur `/media`                                                       |
+| A03 Injection / fichiers               | `resource-service` : photo falsifiée refusée (signature du fichier) ; `securite` : nom invalide refusé sur `/media`                                                       |
 | A05 En-têtes de sécurité, CSP          | `securite` : CSP avec nonce différent à chaque réponse, `nosniff`, `X-Frame-Options`                                                                                      |
 | A07 Authentification                   | `securite` : message identique (mot de passe faux / compte inconnu), blocage après 5 échecs ; `rate-limiter`                                                              |
 | A07 Redirection ouverte                | `securite` : `next=//evil.example` ignoré                                                                                                                                 |
@@ -104,7 +104,7 @@ passent (voir section 6).
 | Suite                  | Résultat                                    |
 | ---------------------- | ------------------------------------------- |
 | Unitaires (Vitest)     | 129 tests passés, 11 fichiers               |
-| Intégration (Vitest)   | 28 tests passés, 2 fichiers                 |
+| Intégration (Vitest)   | 31 tests passés, 2 fichiers                 |
 | Bout en bout (desktop) | 40 tests passés                             |
 | Bout en bout (mobile)  | 16 tests passés (parcours et accessibilité) |
 

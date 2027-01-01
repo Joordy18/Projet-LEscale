@@ -55,6 +55,7 @@ indépendants de la syntaxe Prisma.
 | `Resource`          | `id`        | —                           |
 | `Reservation`       | `id`        | `resourceId`, `userId`      |
 | `MaintenancePeriod` | `id`        | `resourceId`, `createdById` |
+| `Photo`             | `id`        | —                           |
 
 Les colonnes détaillées et les contraintes métier sont décrites dans la
 section consacrée aux entités PostgreSQL.
@@ -195,6 +196,18 @@ La nécessité d'une validation par un gestionnaire n'est **pas une colonne** : 
 est déduite de la catégorie (studio et véhicule, besoin B05 et RC-09). Une
 colonne dédiée aurait permis des incohérences et la liste n'est pas
 configurable.
+
+### Photo
+
+Contient les photos téléversées par les gestionnaires (ADR 008).
+
+- `id` : identifiant unique, repris dans l'adresse `/media/<id>.<extension>` ;
+- `mimeType` : type de l'image, reconnu d'après son contenu ;
+- `content` : contenu de l'image, 2 Mo au maximum ;
+- `createdAt` : date d'enregistrement.
+
+`Resource.photoUrl` contient l'adresse de la photo et non une clé étrangère : les
+photos du jeu d'essai sont des fichiers du dépôt (`/resources/…`).
 
 ### MaintenancePeriod
 
@@ -369,6 +382,7 @@ contraintes que Prisma ne sait pas déclarer sont dans la migration
 | `maintenance_periods_period_check`    | `starts_at < ends_at`                                                                        |
 | `reservations_rejection_reason_check` | un refus a un motif (R6)                                                                     |
 | `resources_capacity_check`            | capacité strictement positive                                                                |
+| `photos_content_size_check`           | photo de 2 Mo au maximum (migration `20270101150000_photos`)                                 |
 
 Les comptes `Account` et `Session` de l'adaptateur Auth.js ne sont pas créés
 (sessions JWT, voir la révision de l'ADR 002).

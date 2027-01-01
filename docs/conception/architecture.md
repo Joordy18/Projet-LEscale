@@ -200,7 +200,6 @@ lib/
   repositories/
     postgres/              repositories Prisma (client généré dans postgres/generated, non versionné)
     mongo/                 repositories MongoDB
-    files/                 stockage des photos sur disque
   domain/                  types et règles pures (règles R1 à R8, droits, fuseau horaire)
   validations/             schémas Zod des données entrantes
 prisma/

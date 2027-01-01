@@ -31,8 +31,6 @@ services:
       SHOW_DEMO_ACCOUNTS: 'false'
     ports:
       - '${APP_PORT:-3000}:3000'
-    volumes:
-      - uploads_data:/data/uploads
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -68,4 +66,3 @@ services:
 volumes:
   postgres_data:
   mongodb_data:
-  uploads_data:

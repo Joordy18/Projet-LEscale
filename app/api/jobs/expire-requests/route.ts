@@ -11,8 +11,9 @@ function isAuthorized(request: Request, secret: string): boolean {
 /**
  * `POST /api/jobs/expire-requests` : tâche planifiée qui annule les demandes
  * non traitées au début de leur créneau (R8). Protégée par `CRON_SECRET`.
+ * `GET` fait la même chose : c'est la méthode utilisée par les tâches planifiées de Vercel.
  */
-export async function POST(request: Request) {
+async function expireRequests(request: Request) {
   const secret = process.env.CRON_SECRET;
 
   if (!secret) {
@@ -27,3 +28,5 @@ export async function POST(request: Request) {
 
   return Response.json({ expired });
 }
+
+export { expireRequests as GET, expireRequests as POST };
