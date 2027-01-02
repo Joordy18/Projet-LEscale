@@ -60,7 +60,7 @@ colonne « Nature ».
 | README                       | Présentation, installation et lancement local                                                                | À jour au jalon 1, final au J9          | Fait                                   |
 | Documentation de déploiement | Variables d'environnement, déploiement, rollback, tests et sauvegarde/restauration                           | J9                                      | Faite, à vérifier sur la recette       |
 | Dossier sécurité             | Checklist OWASP Top 10 et journal de veille                                                                  | J9                                      | Fait, veille continue                  |
-| Support de soutenance        | Présentation, démonstration, choix techniques et bilan                                                       | J9                                      | À faire                                |
+| Support de soutenance        | Présentation, démonstration, choix techniques et bilan                                                       | J9                                      | Prêt, à compléter après la recette     |
 
 ## 5. Travail intersession
 
